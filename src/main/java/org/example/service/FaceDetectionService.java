@@ -9,7 +9,7 @@ public class FaceDetectionService {
 
     public FaceDetectionService() {
         // Load file XML từ resources
-        String path = "src/main/resources/weights/haarcascade_frontalface_alt.xml";
+        String path = "src/main/resources/haarcascade_frontalface_alt.xml";
         this.classifier = new CascadeClassifier(path);
     }
 
