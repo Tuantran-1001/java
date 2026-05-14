@@ -16,7 +16,7 @@ public class Main {
     public static void main(String[] args) {
         // 1. Khai báo bộ nhận diện khuôn mặt (Haar Cascade)
         // Đường dẫn tuyệt đối bạn cung cấp đã được giữ nguyên
-        String xmlPath = "/Users/trananhtuan/IdeaProjects/javacuoiki/src/main/resources/haarcascade_frontalface_alt.xml";
+        String xmlPath = "src/main/resources/haarcascade_frontalface_alt.xml";
         CascadeClassifier faceDetector = new CascadeClassifier(xmlPath);
 
         if (faceDetector.empty()) {
