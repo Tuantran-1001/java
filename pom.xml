@@ -11,46 +11,32 @@
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <dl4j.version>1.0.0-beta7</dl4j.version>
+        <dl4j.version>1.0.0-M2.1</dl4j.version>
     </properties>
 
-    <repositories>
-        <!-- Repo chính thức của DL4J/ND4J -->
-        <repository>
-            <id>ossrh</id>
-            <url>https://oss.sonatype.org/content/repositories/snapshots</url>
-            <snapshots><enabled>true</enabled></snapshots>
-        </repository>
-    </repositories>
-
     <dependencies>
-        <!-- JavaCV (giữ nguyên TV1) -->
         <dependency>
             <groupId>org.bytedeco</groupId>
             <artifactId>javacv-platform</artifactId>
-            <version>1.5.10</version>
+            <version>1.5.13</version>
         </dependency>
 
-        <!-- DL4J Core -->
         <dependency>
             <groupId>org.deeplearning4j</groupId>
             <artifactId>deeplearning4j-core</artifactId>
             <version>${dl4j.version}</version>
         </dependency>
 
-        <!-- ND4J CPU -->
         <dependency>
             <groupId>org.nd4j</groupId>
             <artifactId>nd4j-native-platform</artifactId>
             <version>${dl4j.version}</version>
         </dependency>
 
-        <!-- DataVec API (KHÔNG dùng datavec-image) -->
         <dependency>
             <groupId>org.datavec</groupId>
             <artifactId>datavec-api</artifactId>
             <version>${dl4j.version}</version>
         </dependency>
-
     </dependencies>
 </project>

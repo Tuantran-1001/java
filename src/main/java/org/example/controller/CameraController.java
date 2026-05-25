@@ -16,9 +16,12 @@ import org.example.ui.MainUI;
 
 import javax.swing.SwingUtilities;
 import java.awt.image.BufferedImage;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 
 public class CameraController {
+    private static final Logger LOGGER = Logger.getLogger(CameraController.class.getName());
     private static final int DEFAULT_CAMERA_INDEX = 0;
     private static final Scalar DRAW_COLOR = new Scalar(0, 255, 0, 0);
     private static final String NONE_EMOTION = "none";
@@ -75,7 +78,7 @@ public class CameraController {
                 processNextFrame();
             }
         } catch (Exception exception) {
-            exception.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Camera loop failed", exception);
             SwingUtilities.invokeLater(() -> {
                 ui.updateStatus("Camera error");
                 ui.setCameraRunning(false);
@@ -165,7 +168,7 @@ public class CameraController {
             cameraGrabber.stop();
             cameraGrabber.release();
         } catch (Exception exception) {
-            exception.printStackTrace();
+            LOGGER.log(Level.WARNING, "Could not stop camera grabber cleanly", exception);
         } finally {
             cameraGrabber = null;
         }

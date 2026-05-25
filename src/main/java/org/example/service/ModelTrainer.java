@@ -27,12 +27,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static org.bytedeco.opencv.global.opencv_imgcodecs.IMREAD_GRAYSCALE;
 import static org.bytedeco.opencv.global.opencv_imgcodecs.imread;
 
 
 public class ModelTrainer {
+    private static final Logger LOGGER = Logger.getLogger(ModelTrainer.class.getName());
     private static final int BATCH_SIZE = 32;
     private static final int EPOCHS = 30;
     private static final long SEED = 123L;
@@ -47,11 +50,11 @@ public class ModelTrainer {
 
 
     public void train() throws Exception {
-        System.out.println("=== START TRAINING MODEL ===");
+        LOGGER.info("=== START TRAINING MODEL ===");
 
         TrainingData trainingData = loadTrainingData();
         if (trainingData.trainInputs.isEmpty()) {
-            System.out.println("No training images were loaded.");
+            LOGGER.info("No training images were loaded.");
             return;
         }
 
@@ -65,10 +68,10 @@ public class ModelTrainer {
         TrainingData trainingData = new TrainingData();
 
         readImages(new File(TRAIN_DATASET_PATH), trainingData.trainInputs, trainingData.trainLabels);
-        System.out.println("Train images: " + trainingData.trainInputs.size());
+        LOGGER.info(() -> "Train images: " + trainingData.trainInputs.size());
 
         readImages(new File(TEST_DATASET_PATH), trainingData.testInputs, trainingData.testLabels);
-        System.out.println("Test images: " + trainingData.testInputs.size());
+        LOGGER.info(() -> "Test images: " + trainingData.testInputs.size());
 
         return trainingData;
     }
@@ -78,7 +81,7 @@ public class ModelTrainer {
         MultiLayerNetwork model = new MultiLayerNetwork(createModelConfiguration());
         model.init();
         model.setListeners(new ScoreIterationListener(100));
-        System.out.println("Total parameters: " + model.numParams());
+        LOGGER.info(() -> "Total parameters: " + model.numParams());
         return model;
     }
 
@@ -201,7 +204,7 @@ public class ModelTrainer {
         }
 
         double accuracy = calculateAccuracy(model, trainingData);
-        System.out.printf("Epoch %2d | Accuracy: %.2f%%%n", epoch, accuracy);
+        LOGGER.info(() -> String.format("Epoch %2d | Accuracy: %.2f%%", epoch, accuracy));
     }
 
 
@@ -220,9 +223,12 @@ public class ModelTrainer {
 
 
     private void saveModel(MultiLayerNetwork model, File outputFile) throws Exception {
-        outputFile.getParentFile().mkdirs();
+        File parentDirectory = outputFile.getParentFile();
+        if (parentDirectory != null && !parentDirectory.exists() && !parentDirectory.mkdirs()) {
+            throw new IllegalStateException("Could not create model directory: " + parentDirectory.getAbsolutePath());
+        }
         model.save(outputFile, true);
-        System.out.println("Saved model: " + outputFile.getAbsolutePath());
+        LOGGER.info(() -> "Saved model: " + outputFile.getAbsolutePath());
     }
 
 
@@ -230,11 +236,11 @@ public class ModelTrainer {
                             List<INDArray> inputList,
                             List<INDArray> labelList) {
         if (!rootDir.exists()) {
-            System.out.println("Directory not found: " + rootDir.getAbsolutePath());
+            LOGGER.info(() -> "Directory not found: " + rootDir.getAbsolutePath());
             return;
         }
 
-        for (int classIndex = 0; classIndex < EmotionModelConfig.DATASET_FOLDERS.length; classIndex++) {
+        for (int classIndex = 0; classIndex < EmotionModelConfig.DATASET_FOLDERS.size(); classIndex++) {
             readClassImages(rootDir, classIndex, inputList, labelList);
         }
     }
@@ -244,7 +250,7 @@ public class ModelTrainer {
                                  int classIndex,
                                  List<INDArray> inputList,
                                  List<INDArray> labelList) {
-        String folderName = EmotionModelConfig.DATASET_FOLDERS[classIndex];
+        String folderName = EmotionModelConfig.DATASET_FOLDERS.get(classIndex);
         File classDir = new File(rootDir, folderName);
         if (!classDir.exists()) {
             return;
@@ -262,7 +268,7 @@ public class ModelTrainer {
             }
         }
 
-        System.out.println("  " + folderName + ": " + loadedCount + " images");
+        LOGGER.info("  " + folderName + ": " + loadedCount + " images");
     }
 
 
@@ -292,8 +298,7 @@ public class ModelTrainer {
             labelList.add(label);
             return true;
         } catch (Exception exception) {
-            System.out.println("Image error: " + imageFile.getName()
-                    + " -> " + exception.getMessage());
+            LOGGER.log(Level.WARNING, "Image error: " + imageFile.getName(), exception);
             return false;
         }
     }

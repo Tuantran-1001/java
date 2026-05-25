@@ -25,6 +25,7 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 
 public class MainUI extends JFrame {
+    private static final long serialVersionUID = 1L;
     private static final String CAMERA_PLACEHOLDER = "Camera Preview";
     private static final String STATUS_PREFIX = "Status";
     private static final String EMOTION_PREFIX = "Emotion";
@@ -285,24 +286,19 @@ public class MainUI extends JFrame {
 
 
     private Color colorForEmotion(String emotion) {
-        switch (formatValue(emotion).toLowerCase()) {
-            case "happy":
-                return new Color(34, 197, 94);
-            case "angry":
-                return new Color(248, 113, 113);
-            case "sad":
-                return new Color(96, 165, 250);
-            case "surprise":
-                return new Color(250, 204, 21);
-            case "neutral":
-                return new Color(226, 232, 240);
-            default:
-                return ACCENT_GREEN;
-        }
+        return switch (formatValue(emotion).toLowerCase()) {
+            case "happy" -> new Color(34, 197, 94);
+            case "angry" -> new Color(248, 113, 113);
+            case "sad" -> new Color(96, 165, 250);
+            case "surprise" -> new Color(250, 204, 21);
+            case "neutral" -> new Color(226, 232, 240);
+            default -> ACCENT_GREEN;
+        };
     }
 
 
     private static class RoundedPanel extends JPanel {
+        private static final long serialVersionUID = 1L;
         private final Color backgroundColor;
         private final int cornerRadius;
 
@@ -326,6 +322,7 @@ public class MainUI extends JFrame {
 
 
     private static class StatusDot extends JPanel {
+        private static final long serialVersionUID = 1L;
         private boolean active;
 
 

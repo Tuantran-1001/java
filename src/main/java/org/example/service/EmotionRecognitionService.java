@@ -8,9 +8,12 @@ import org.example.utils.ImageUtils;
 import org.nd4j.linalg.api.ndarray.INDArray;
 
 import java.io.File;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 
 public class EmotionRecognitionService {
+    private static final Logger LOGGER = Logger.getLogger(EmotionRecognitionService.class.getName());
 
     private final MultiLayerNetwork model;
 
@@ -24,7 +27,7 @@ public class EmotionRecognitionService {
         }
 
         this.model = MultiLayerNetwork.load(modelFile, false);
-        System.out.println("Loaded model: " + modelPath);
+        LOGGER.info(() -> "Loaded model: " + modelPath);
     }
 
 
@@ -40,10 +43,10 @@ public class EmotionRecognitionService {
             double confidence = output.getDouble(bestLabelIndex);
 
             return new EmotionResult(
-                    EmotionModelConfig.LABELS[bestLabelIndex],
+                    EmotionModelConfig.LABELS.get(bestLabelIndex),
                     confidence);
         } catch (Exception exception) {
-            exception.printStackTrace();
+            LOGGER.log(Level.WARNING, "Emotion prediction failed", exception);
             return new EmotionResult("Unknown", 0.0);
         }
     }
@@ -53,7 +56,7 @@ public class EmotionRecognitionService {
         int bestLabelIndex = 0;
         double bestConfidence = output.getDouble(0);
 
-        for (int labelIndex = 1; labelIndex < EmotionModelConfig.LABELS.length; labelIndex++) {
+        for (int labelIndex = 1; labelIndex < EmotionModelConfig.LABELS.size(); labelIndex++) {
             double confidence = output.getDouble(labelIndex);
             if (confidence > bestConfidence) {
                 bestConfidence = confidence;

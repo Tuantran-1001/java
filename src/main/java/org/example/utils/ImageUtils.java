@@ -12,7 +12,9 @@ import static org.bytedeco.opencv.global.opencv_imgproc.cvtColor;
 import static org.bytedeco.opencv.global.opencv_imgproc.resize;
 
 
-public class ImageUtils {
+public final class ImageUtils {
+    private ImageUtils() {
+    }
 
 
     public static Mat preprocessForAI(Mat faceMat) {
