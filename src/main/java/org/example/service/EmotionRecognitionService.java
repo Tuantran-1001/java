@@ -1,82 +1,66 @@
 package org.example.service;
 
 import org.bytedeco.opencv.opencv_core.Mat;
-import org.bytedeco.opencv.opencv_core.Size;
 import org.deeplearning4j.nn.multilayer.MultiLayerNetwork;
+import org.example.config.EmotionModelConfig;
 import org.example.model.EmotionResult;
+import org.example.utils.ImageUtils;
 import org.nd4j.linalg.api.ndarray.INDArray;
-import org.nd4j.linalg.factory.Nd4j;
 
 import java.io.File;
 
-import static org.bytedeco.opencv.global.opencv_imgproc.*;
 
 public class EmotionRecognitionService {
 
-    // Thứ tự PHẢI khớp alphabet folder dataset
-    private static final String[] LABELS = {
-            "Angry", "Happy", "Neutral", "Sad", "Surprise"
-    };
-
     private final MultiLayerNetwork model;
 
+
     public EmotionRecognitionService(String modelPath) throws Exception {
-        File f = new File(modelPath);
-        if (!f.exists()) {
+        File modelFile = new File(modelPath);
+        if (!modelFile.exists()) {
             throw new RuntimeException(
-                    "Không tìm thấy model: " + modelPath
-                            + "\n→ Chạy ModelTrainer.main() trước!");
+                    "Cannot find model: " + modelPath
+                            + "\nRun ModelTrainer.main() first.");
         }
-        this.model = MultiLayerNetwork.load(f, false);
-        System.out.println("✅ Đã load model: " + modelPath);
+
+        this.model = MultiLayerNetwork.load(modelFile, false);
+        System.out.println("Loaded model: " + modelPath);
     }
 
-    public EmotionResult predict(Mat faceMat) {
+
+    public EmotionResult predict(Mat faceImage) {
         try {
-            // 1. Grayscale
-            Mat gray = new Mat();
-            if (faceMat.channels() == 3) {
-                cvtColor(faceMat, gray, COLOR_BGR2GRAY);
-            } else {
-                gray = faceMat.clone();
-            }
+            INDArray input = ImageUtils.toModelInput(
+                    faceImage,
+                    EmotionModelConfig.IMAGE_WIDTH,
+                    EmotionModelConfig.IMAGE_HEIGHT);
 
-            // 2. Resize 48x48
-            Mat resized = new Mat();
-            resize(gray, resized, new Size(48, 48));
-
-            // 3. Đọc byte[] trực tiếp — dùng .data() giống ModelTrainer
-            byte[] bytes = new byte[48 * 48];
-            resized.data().get(bytes);
-
-            // 4. Normalize [0,1]
-            float[] floatData = new float[48 * 48];
-            for (int i = 0; i < bytes.length; i++) {
-                floatData[i] = (bytes[i] & 0xFF) / 255.0f;
-            }
-
-            // 5. INDArray [1, 1, 48, 48]
-            INDArray input = Nd4j.create(floatData,
-                    new int[]{1, 1, 48, 48}, 'c');
-
-            // 6. Dự đoán
             INDArray output = model.output(input);
+            int bestLabelIndex = findBestLabelIndex(output);
+            double confidence = output.getDouble(bestLabelIndex);
 
-            int bestIdx = 0;
-            double bestVal = output.getDouble(0);
-            for (int i = 1; i < LABELS.length; i++) {
-                double val = output.getDouble(i);
-                if (val > bestVal) {
-                    bestVal = val;
-                    bestIdx = i;
-                }
-            }
-
-            return new EmotionResult(LABELS[bestIdx], bestVal);
-
-        } catch (Exception e) {
-            e.printStackTrace();
+            return new EmotionResult(
+                    EmotionModelConfig.LABELS[bestLabelIndex],
+                    confidence);
+        } catch (Exception exception) {
+            exception.printStackTrace();
             return new EmotionResult("Unknown", 0.0);
         }
+    }
+
+
+    private int findBestLabelIndex(INDArray output) {
+        int bestLabelIndex = 0;
+        double bestConfidence = output.getDouble(0);
+
+        for (int labelIndex = 1; labelIndex < EmotionModelConfig.LABELS.length; labelIndex++) {
+            double confidence = output.getDouble(labelIndex);
+            if (confidence > bestConfidence) {
+                bestConfidence = confidence;
+                bestLabelIndex = labelIndex;
+            }
+        }
+
+        return bestLabelIndex;
     }
 }
